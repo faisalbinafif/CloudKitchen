@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Kitchen Playbook — Mahbubnagar</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2b303c;
+    --ink:#e8eaef; --dim:#9aa3b2; --acc:#ff8a3d; --acc2:#37d399;
+    --warn:#ffcc4d; --bad:#ff6b6b; --ok:#37d399;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{display:grid; grid-template-columns:290px minmax(0,1fr); max-width:1500px; margin:0 auto;}
+  nav{
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    background:var(--panel); border-right:1px solid var(--line); padding:22px 16px 60px;
+  }
+  nav h2{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin:0 0 14px;}
+  nav a{display:block; color:var(--dim); text-decoration:none; font-size:13.5px; padding:6px 9px; border-radius:6px; border-left:2px solid transparent;}
+  nav a:hover{background:var(--panel2); color:var(--ink); border-left-color:var(--acc);}
+  nav .grp{margin:16px 0 4px; font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:#5d6675;}
+  main{padding:0 46px 140px; max-width:960px;}
+  header.hero{padding:70px 0 40px; border-bottom:1px solid var(--line); margin-bottom:40px;}
+  .kicker{color:var(--acc); font-size:12.5px; letter-spacing:.2em; text-transform:uppercase; font-weight:700;}
+  h1{font-size:44px; line-height:1.1; margin:14px 0 16px; letter-spacing:-.02em;}
+  h1 span{color:var(--acc);}
+  .sub{color:var(--dim); font-size:17.5px; max-width:640px;}
+  h2{font-size:29px; margin:64px 0 8px; letter-spacing:-.01em; scroll-margin-top:20px;}
+  h2 .num{color:var(--acc); font-family:var(--mono); font-size:15px; display:block; margin-bottom:6px; letter-spacing:.1em;}
+  h3{font-size:19px; margin:34px 0 10px; color:#fff;}
+  h4{font-size:15.5px; margin:24px 0 6px; color:var(--acc); text-transform:uppercase; letter-spacing:.06em;}
+  p{margin:12px 0;}
+  ul,ol{padding-left:22px;} li{margin:7px 0;}
+  a{color:#7fb6ff;}
+  code{font-family:var(--mono); background:var(--panel2); padding:2px 6px; border-radius:4px; font-size:13.5px;}
+  table{width:100%; border-collapse:collapse; margin:20px 0; font-size:14.5px;}
+  th,td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top;}
+  th{background:var(--panel2); font-size:12.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--dim);}
+  tr:nth-child(even) td{background:#14171d;}
+  .card{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--acc); border-radius:8px; padding:16px 20px; margin:20px 0;}
+  .card.ok{border-left-color:var(--ok);} .card.bad{border-left-color:var(--bad);} .card.warn{border-left-color:var(--warn);}
+  .card h4{margin-top:0;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px;}
+  .stat b{display:block; font-size:24px; color:var(--acc); font-family:var(--mono);}
+  .stat span{font-size:12.5px; color:var(--dim);}
+  .chk{list-style:none; padding-left:0;}
+  .chk li{position:relative; padding-left:30px;}
+  .chk li::before{content:""; position:absolute; left:0; top:4px; width:16px; height:16px; border:1.5px solid #4a5262; border-radius:3px;}
+  .calc{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:20px; margin:24px 0;}
+  .calc label{display:block; font-size:13px; color:var(--dim); margin:12px 0 4px; text-transform:uppercase; letter-spacing:.05em;}
+  .calc input{width:100%; background:#0c0e12; border:1px solid var(--line); color:var(--ink); padding:9px 11px; border-radius:6px; font-family:var(--mono); font-size:15px;}
+  .calc input:focus{outline:none; border-color:var(--acc);}
+  .calc button{background:var(--acc); color:#111; border:0; padding:11px 20px; border-radius:6px; font-weight:800; margin-top:18px; cursor:pointer; font-size:14px;}
+  .out{margin-top:18px; padding:14px; background:#0c0e12; border-radius:6px; font-family:var(--mono); font-size:14px; border:1px solid var(--line); white-space:pre-wrap; color:var(--acc2);}
+  .tag{display:inline-block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border-radius:4px; background:var(--panel2); color:var(--dim); margin-right:6px;}
+  .tag.must{background:#3a1f14; color:var(--acc);}
+  .tag.never{background:#3a1616; color:var(--bad);}
+  hr{border:0; border-top:1px solid var(--line); margin:40px 0;}
+  .toc-top{display:none;}
+  footer{border-top:1px solid var(--line); margin-top:70px; padding-top:24px; color:var(--dim); font-size:13.5px;}
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr;}
+    nav{position:relative; height:auto; border-right:0; border-bottom:1px solid var(--line);}
+    main{padding:0 20px 100px;}
+    h1{font-size:32px;} h2{font-size:24px;}
+    .grid2,.grid3{grid-template-columns:1fr;}
+  }
+  @media print{
+    nav{display:none;} body{background:#fff; color:#000;} .wrap{display:block;}
+    main{max-width:100%; padding:0;} .card,.calc,.stat{background:#fff; border-color:#ccc;}
+    th{background:#eee;} h2{page-break-after:avoid;} .calc button{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <h2>Playbook Index</h2>
+  <div class="grp">Read first</div>
+  <a href="#truth">0. The honest truth</a>
+  <a href="#howto">1. How to use this file</a>
+  <a href="#phase0">2. Week 1: validate before spending</a>
+  <div class="grp">Build</div>
+  <a href="#market">3. Mahbubnagar market reality</a>
+  <a href="#legal">4. Licences &amp; compliance</a>
+  <a href="#money">5. Startup budget</a>
+  <a href="#setup">6. Home kitchen setup</a>
+  <a href="#gear">7. Equipment &amp; toolkit</a>
+  <a href="#supply">8. Raw material &amp; suppliers</a>
+  <div class="grp">Sell</div>
+  <a href="#menu">9. Menu design</a>
+  <a href="#pricing">10. Pricing math</a>
+  <a href="#unit">11. Unit economics &amp; break-even</a>
+  <a href="#apps">12. Swiggy &amp; Zomato</a>
+  <a href="#own">13. Your own channels</a>
+  <a href="#marketing">14. Launch marketing</a>
+  <div class="grp">Run</div>
+  <a href="#sop">15. Daily operations</a>
+  <a href="#hygiene">16. Hygiene &amp; food safety</a>
+  <a href="#staff">17. Hiring</a>
+  <a href="#books">18. Money management</a>
+  <a href="#roadmap">19. 90-day roadmap</a>
+  <div class="grp">Guardrails</div>
+  <a href="#avoid">20. What to avoid</a>
+  <a href="#watch">21. Red flags to watch</a>
+  <a href="#scale">22. Growing out of the kitchen</a>
+  <a href="#tools">23. Calculators</a>
+  <a href="#templates">24. Templates</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">Operator's Playbook · Mahbubnagar, Telangana</div>
+  <h1>Start, Run &amp; <span>Profit</span> From a Cloud Kitchen</h1>
+  <p class="sub">A step-by-step operating manual for a first-time burger and pizza kitchen operator. Written the way an operator with a decade of scars would write it — including the numbers nobody shows you, the legal steps, the equipment list, and the traps.</p>
+  <p style="margin-top:26px"><span class="tag must">First timer</span><span class="tag">Home based</span><span class="tag">Budget conscious</span><span class="tag">Tier-3 town</span></p>
+</header>
+
+<h2 id="truth"><span class="num">SECTION 00</span>The honest truth before you spend one rupee</h2>
+
+<p>Cloud kitchens in small Indian towns fail at a rate most people never hear about, because the failures are quiet. They fail for four reasons, in this order:</p>
+
+<ol>
+  <li><strong>They priced for Hyderabad and sold in Mahbubnagar.</strong> A ₹249 pizza with ₹90 of food cost and 25% commission leaves ₹97 to cover gas, packaging, rent, labour and your time. Do that 30 times a day and you've earned less than a delivery boy.</li>
+  <li><strong>They had no volume.</strong> A cloud kitchen is a volume business with thin per-order margins. Below roughly 20–25 orders a day you are not running a business, you're running a hobby that eats cash.</li>
+  <li><strong>They treated the aggregator as the business.</strong> When 80% of your orders come from Swiggy at 25% commission plus ads, Swiggy owns your P&amp;L. One algorithm change and you're dead.</li>
+  <li><strong>They ran out of working capital at month two</strong>, right when the first orders started arriving and they needed to buy stock daily, cash-on-delivery, before the weekly payout landed.</li>
+</ol>
+
+<div class="card bad">
+  <h4>Numbers you must accept up front</h4>
+  <ul>
+    <li>Realistic net margin after everything: <strong>8–15%</strong> of revenue. Not 40%.</li>
+    <li>Time to first ₹1 lakh monthly revenue with good execution: <strong>3–5 months</strong>.</li>
+    <li>Cash you should have in hand before starting, beyond setup cost: <strong>₹60,000–₹1,00,000</strong> for 3 months of stock, gas, packaging and buffer.</li>
+    <li>Hours per day in the first 6 months: <strong>12–14</strong>, mostly evenings and nights.</li>
+  </ul>
+</div>
+
+<p>If those numbers are acceptable, continue. If you expected a 40% margin business, adjust expectations now rather than at month three.</p>
+
+<h2 id="howto"><span class="num">SECTION 01</span>How to use this file</h2>
+
+<p>This is a sequential manual. Sections 2 through 8 build the kitchen. Sections 9 through 14 sell into it. Sections 15 through 19 run it. Sections 20 through 24 protect it.</p>
+
+<div class="card ok">
+  <h4>The rule that matters most</h4>
+  <p><strong>Do not spend on section 7 (equipment) until you have finished section 2 and section 3.</strong> Validation first, gear second. Every rupee spent before validation is a guess.</p>
+</div>
+
+<p>Use the checkboxes as a live to-do list — print the file, tick as you go, keep it on the kitchen wall. Use the calculators in section 23 whenever you change a price or a portion.</p>
+
+<h2 id="phase0"><span class="num">SECTION 02</span>Week 1: validate before you spend</h2>
+
+<p>You have no experience. That is fine. What you cannot afford is to discover the market's answer after you've bought a ₹60,000 oven. Week 1 costs almost nothing and tells you whether to proceed.</p>
+
+<h3>Day 1–2 — Count the market with your own eyes</h3>
+<p>Open Swiggy and Zomato, set your delivery address to three candidate spots: near the Palamuru University / college belt, near the bus stand and Ambedkar Chowrasta, and a residential pocket like Rajendra Nagar or New Town. Then record, in a notebook:</p>
+<ul class="chk">
+  <li>How many burger outlets deliver to each pin. Write the count.</li>
+  <li>How many pizza outlets. Write the count and their prices.</li>
+  <li>Their rating and their review count. High reviews + 4.3 rating = a real competitor. Zero reviews = dead listing, ignore.</li>
+  <li>Their cheapest item and their bestseller (often tagged "Bestseller"). This is the price anchor you must beat on value.</li>
+  <li>Their delivery time. Anything over 35 minutes is a weakness you can attack.</li>
+</ul>
+<p>If you find fewer than 5 serious burger/pizza competitors across all three spots, the category is under-served and you have room. If you find 15 strong ones with 4.4+ ratings and ₹79 burgers, you need a sharper angle than "better burger".</p>
+
+<h3>Day 3 — Test demand with money, not opinion</h3>
+<p>Cook 30 burgers at home over a weekend. Sell at ₹69 to neighbours, hostel students and your WhatsApp contacts, collected in advance via UPI. This does three things: it proves people will pay, it teaches you your real prep time, and it gives you 20 honest reviews and photos for your listing.</p>
+<div class="card warn">
+  <h4>Kill criteria</h4>
+  <p>If you cannot sell 30 units in a weekend to people you already know, at ₹69, do not sign a lease. Fix the product or the price first.</p>
+</div>
+
+<h3>Day 4–5 — Interview 10 strangers</h3>
+<p>Stand near the college gate and the bus stand. Ask five students and five office workers: <em>"What did you order last week, from where, and what did it cost?"</em> and <em>"What do you wish was available nearby?"</em> Do not pitch. Just listen. You are looking for the words "burger", "pizza", "momos", "shawarma", "fries", "shake" and the price they consider normal. Note the price band — usually ₹60–120 in this town for a burger, ₹130–220 for a pizza.</p>
+
+<h3>Day 6–7 — Write the one-page plan</h3>
+<p>Before proceeding, write these seven lines on paper. If you can't fill one, you're not ready:</p>
+<ol>
+  <li>My kitchen address and the delivery radius it serves.</li>
+  <li>My 3 hero items and their selling prices.</li>
+  <li>My food cost per item.</li>
+  <li>My expected orders per day in month 1 (be pessimistic: 12–20).</li>
+  <li>My total setup cost.</li>
+  <li>My monthly fixed cost.</li>
+  <li>My break-even orders per day (use the calculator in section 23).</li>
+</ol>
+
+<h2 id="market"><span class="num">SECTION 03</span>Mahbubnagar market reality</h2>
+
+<p>Mahbubnagar (officially Mahabubnagar) is a district headquarters and a price-sensitive tier-3 town. It is not Hyderabad. The demand structure is different and you must design around it.</p>
+
+<h3>What actually sells here</h3>
+<table>
+  <tr><th>Category</th><th>Demand</th><th>Your move</th></tr>
+  <tr><td>Biryani (chicken/mutton)</td><td>Very high, all week</td><td>You can't out-biryani the locals. Add a small biryani or a "burger + biryani rice bowl" combo, or stay out.</td></tr>
+  <tr><td>Fried rice / noodles / Manchurian</td><td>Very high, evening</td><td>Cheap to make, high margin. Add 3 Chinese items. Almost mandatory.</td></tr>
+  <tr><td>Shawarma &amp; rolls</td><td>High, student-driven</td><td>Uses the same grill and bread as burgers. Add 2 SKUs.</td></tr>
+  <tr><td>Momos</td><td>High, evening, students</td><td>Frozen momos + steamer = ₹8 cost, ₹80 sale. Best margin item you can list.</td></tr>
+  <tr><td>Burgers</td><td>Medium, evening, youth</td><td>Your anchor. Price ₹69–129. Never above ₹149 in month 1–3.</td></tr>
+  <tr><td>Pizza</td><td>Medium, weekend + family</td><td>Weekend and evening only. 7" ₹149–199, 10" ₹249–329. Never launch at ₹349.</td></tr>
+  <tr><td>Fries, wedges, nuggets</td><td>High as add-ons</td><td>Attach-rate gold. Push via "add fries for ₹49" in every combo.</td></tr>
+  <tr><td>Cold coffee, shakes, mojitos</td><td>High in summer, student-driven</td><td>₹12–20 cost, ₹89–129 sale. Highest margin category in the whole menu.</td></tr>
+  <tr><td>Ice cream / sundaes</td><td>Moderate, family</td><td>Optional. Adds average order value.</td></tr>
+</table>
+
+<h3>Where demand physically sits</h3>
+<ul>
+  <li><strong>Palamuru University campus and the college belt</strong> — roughly 13,000+ students on campus and tens of thousands across affiliated colleges. Hostels, PG rooms, evening canteen fatigue. Highest order frequency, lowest price tolerance. Delivery radius of 3 km around here is the single best kitchen location in town.</li>
+  <li><strong>Bus stand and Ambedkar Chowrasta</strong> — footfall, travellers, quick evening orders.</li>
+  <li><strong>New Town, Rajendra Nagar, Christianpally, Yenugonda</strong> — families, higher ticket value, weekend pizza orders.</li>
+  <li><strong>IT Tower and government offices</strong> — lunch and 4pm snack demand, weekday only.</li>
+</ul>
+<p>Verify these on the ground. Locality boundaries shift and a 500m difference changes your delivery time and your rent.</p>
+
+<h3>Demand timing — this drives your whole schedule</h3>
+<table>
+  <tr><th>Window</th><th>Volume</th><th>What to sell</th></tr>
+  <tr><td>11:00–14:30</td><td>Low-medium</td><td>Lunch combos, rice bowls, wraps</td></tr>
+  <tr><td>16:00–18:00</td><td>Medium (students, snacks)</td><td>Fries, momos, shakes, single burgers</td></tr>
+  <tr><td><strong>19:00–23:00</strong></td><td><strong>Peak — 60–70% of the day</strong></td><td>Everything. Staff heaviest here.</td></tr>
+  <tr><td>23:00–01:00</td><td>Low but real, almost no competition</td><td>Keep the app open late. Late-night is free market share.</td></tr>
+</table>
+<div class="card ok">
+  <h4>Start evenings only, 16:00–23:30</h4>
+  <p>For the first 60 days, open only for the evening and late-night window. Fewer staff hours, less spoilage, less gas, and you learn the flow before adding lunch. Add lunch in month 3 only if evening is consistently above 25 orders.</p>
+</div>
+
+<h2 id="legal"><span class="num">SECTION 04</span>Licences &amp; compliance</h2>
+
+<p>Non-negotiable. Swiggy and Zomato will not list you without a 14-digit FSSAI number, and a municipal raid without one costs more than the licence.</p>
+
+<table>
+  <tr><th>Licence</th><th>Where</th><th>Cost</th><th>Notes</th></tr>
+  <tr><td><strong>FSSAI Basic Registration</strong> <span class="tag must">Must</span></td><td>foscos.fssai.gov.in</td><td>₹100/year</td><td>Basic registration covers turnover up to ₹1.5 crore (raised from ₹12 lakh in the 2026 reforms). Home kitchens qualify. Needs Aadhaar, address proof, photo of kitchen, water test report. Do this first — everything else keys off it.</td></tr>
+  <tr><td><strong>Trade Licence</strong> <span class="tag must">Must if rented</span></td><td>Mahabubnagar Municipal Corporation, under Section 158 of the Telangana Municipalities Act 2019</td><td>₹1,000–₹5,000 typical</td><td>Apply at the municipal office or via emunicipal.telangana.gov.in. Home kitchens often skip it; rented commercial premises cannot.</td></tr>
+  <tr><td><strong>GST Registration</strong> <span class="tag must">Must above ₹20 lakh</span></td><td>gst.gov.in</td><td>Free</td><td>Threshold is ₹20 lakh aggregate turnover (platform sales count). Rate is 5% without input tax credit. Register early anyway if you want to onboard aggregators smoothly and look legitimate.</td></tr>
+  <tr><td><strong>Shop &amp; Establishment Registration</strong> <span class="tag must">Must with staff</span></td><td>Telangana Labour Dept / e-seva</td><td>Nominal</td><td>Required the moment you employ anyone.</td></tr>
+  <tr><td><strong>Food handler medical certificates</strong> <span class="tag must">Must</span></td><td>Govt / private lab</td><td>₹300–₹600 per person</td><td>Every person touching food. Annual. Keep copies in the kitchen.</td></tr>
+  <tr><td><strong>Fire NOC / safety</strong></td><td>Fire station</td><td>Varies</td><td>For LPG cylinders, extinguishers, and a proper exhaust. Ask the local fire station what they want for a small kitchen.</td></tr>
+  <tr><td><strong>Water potability test</strong></td><td>Govt lab / private</td><td>₹500–₹1,500</td><td>Required for FSSAI. Repeat every 6 months.</td></tr>
+  <tr><td><strong>Pest control contract</strong></td><td>Local vendor</td><td>₹800–₹1,500/quarter</td><td>Keep the certificate. FSSAI inspectors ask.</td></tr>
+  <tr><td><strong>Business bank current account</strong></td><td>Any bank</td><td>Free–₹1,000</td><td>In the business name. Never mix personal and business cash.</td></tr>
+</table>
+
+<div class="card bad">
+  <h4>Licence traps</h4>
+  <ul>
+    <li>Applying for FSSAI with a residential address, then running a commercial kitchen from it — usually fine, but declare honestly and keep the "home kitchen" framing consistent.</li>
+    <li>Renting a shop and never applying for a trade licence. Municipal inspectors fine retroactively.</li>
+    <li>Listing on Swiggy with someone else's FSSAI number. It gets caught.</li>
+    <li>Ignoring GST until ₹20 lakh, then panicking. Track turnover monthly from day one.</li>
+  </ul>
+</div>
+
+<p><strong>Packaging labelling</strong> — on every box: business name, address, FSSAI licence number, "Veg"/"Non-Veg" mark, packed-on date/time, and a "Best before" for anything held. Keep a printed label roll and a marker at the packing station.</p>
+
+<h2 id="money"><span class="num">SECTION 05</span>Startup budget — three tiers</h2>
+
+<p>Pick a tier honestly based on cash you actually have. Most people should start at Tier 1.</p>
+
+<table>
+  <tr><th>Tier</th><th>Setup</th><th>What you get</th><th>Verdict</th></tr>
+  <tr>
+    <td><strong>1 — Lean home</strong></td>
+    <td>₹65,000–₹95,000</td>
+    <td>Home kitchen, second-hand or entry-level oven, one fridge, one burner, one griddle, packaging, licences, first stock</td>
+    <td>Correct starting point. Proves the concept with survivable risk.</td>
+  </tr>
+  <tr>
+    <td><strong>2 — Equipped home</strong></td>
+    <td>₹1.8L–₹2.8L</td>
+    <td>Proper single-deck gas oven, under-counter fridge, deep freezer, commercial griddle, fryer, exhaust, prep table, POS, full stock</td>
+    <td>Choose only if Tier 1 has proven 20+ orders/day for a month.</td>
+  </tr>
+  <tr>
+    <td><strong>3 — Rented space</strong></td>
+    <td>₹4.5L–₹8L</td>
+    <td>200–350 sqft shop, deposit, interiors, full commercial fit-out, 2 staff, signage</td>
+    <td>Month 6+. Only after a validated menu and 40+ orders/day.</td>
+  </tr>
+</table>
+
+<h3>Tier 1 line-item budget</h3>
+<table>
+  <tr><th>Item</th><th>₹</th></tr>
+  <tr><td>FSSAI basic registration + water test + medicals</td><td>1,800</td></tr>
+  <tr><td>Pest control (first quarter)</td><td>1,200</td></tr>
+  <tr><td>Gas pizza oven, entry/single deck (or large OTG to start)</td><td>18,000–46,000</td></tr>
+  <tr><td>Cast-iron griddle / burger press + one commercial burner</td><td>5,500</td></tr>
+  <tr><td>Refrigerator (double door, 300L+)</td><td>16,000–22,000</td></tr>
+  <tr><td>Dough mixer / hand mixer + weighing scale (0.1g and 5kg)</td><td>4,500</td></tr>
+  <tr><td>Fryer (basket type) + tongs, spatulas, ladles, knives, boards</td><td>4,500</td></tr>
+  <tr><td>Exhaust fan + chimney duct + stand fan</td><td>4,500</td></tr>
+  <tr><td>Steel prep table, shelves, storage bins (airtight)</td><td>6,000</td></tr>
+  <tr><td>Packaging: burger boxes, pizza boxes, bags, labels, tape (1 month)</td><td>7,000</td></tr>
+  <tr><td>Thermometers (fridge + probe), sanitiser, gloves, caps, aprons</td><td>2,500</td></tr>
+  <tr><td>First stock: buns, cheese, sauce, patties, chicken, veg, oil, gas refill</td><td>12,000</td></tr>
+  <tr><td>Phone stand, order bell, LED lighting, menu printing</td><td>3,000</td></tr>
+  <tr><td>Contingency (10%)</td><td>7,000</td></tr>
+  <tr><td><strong>Total</strong></td><td><strong>≈ ₹93,500</strong></td></tr>
+</table>
+
+<div class="card warn">
+  <h4>Working capital is separate</h4>
+  <p>Setup cost is one-time. You also need ₹60,000–₹1,00,000 for 3 months of daily stock, gas, packaging and living expenses, because aggregator payouts land weekly and stock is bought cash. Underfund this and you'll be out of buns on a Saturday night.</p>
+</div>
+
+<h2 id="setup"><span class="num">SECTION 06</span>Home kitchen setup</h2>
+
+<p>A cloud kitchen is judged on three things only: hygiene, consistency, and speed. The physical layout decides all three. Design the flow, then cook in it.</p>
+
+<h3>The one-way flow rule</h3>
+<p>Raw → prep → cook → pack → handover. These must never cross. If raw chicken passes over the packing counter, you will eventually send out a contaminated order.</p>
+
+<pre style="background:var(--panel2);padding:16px;border-radius:8px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7">
+[DRY STORE shelves]  [FRIDGE: raw bottom, cooked top]  [FREEZER]
+              \                  |                  /
+               \                 v                 /
+        [PREP TABLE: veg left | meat right]
+                          |
+                    [COOK LINE]
+        oven | griddle | fryer | steamer  (under exhaust)
+                          |
+                    [PACKING COUNTER]  <- labels, boxes, tape
+                          |
+                    [HANDOVER SHELF by the door]
+</pre>
+
+<h3>Non-negotiables in the room</h3>
+<ul class="chk">
+  <li>Dedicated kitchen room. Not the room you sleep in.</li>
+  <li>Exhaust fan or chimney directly above the cook line, venting outdoors. Burgers and pizza smoke heavily — without this the walls are black in 3 weeks and the whole house smells.</li>
+  <li>Two sinks minimum: one for washing utensils, one for handwash with soap and a pedal/bin tap if possible.</li>
+  <li>Washable surfaces. Tiled walls or stainless steel behind the cook line.</li>
+  <li>Sealed, airtight storage bins for flour, buns, sauces, and dry goods. Cockroaches live in open bags.</li>
+  <li>Fridge thermometer visible on the outside, probe thermometer inside. Fridge at 2–4°C, freezer at −18°C.</li>
+  <li>Separate colour-coded boards: green veg, red raw meat, white cooked/bread.</li>
+  <li>Fire extinguisher (CO₂ or dry powder, ABC) within arm's reach of the cook line. LPG cylinder outside the cooking area if possible, with a leak detector.</li>
+  <li>Power backup consideration: an inverter for the fridge at minimum. A 4-hour outage in summer ruins ₹6,000 of stock.</li>
+  <li>A doorbell or a fixed handover shelf so riders never walk into the kitchen.</li>
+</ul>
+
+<div class="card bad">
+  <h4>Layout mistakes that cost real money</h4>
+  <ul>
+    <li>Packing station at the far end of the kitchen — adds 40 seconds per order and your food goes out cold.</li>
+    <li>No dedicated handwash sink — staff wash hands in the utensil sink and cross-contaminate.</li>
+    <li>Fridge stuffed to the door — cold air can't circulate, stock spoils, and you blame the supplier.</li>
+    <li>Storing onions and potatoes together — both rot faster. Store separately, dark and dry.</li>
+  </ul>
+</div>
+
+<h2 id="gear"><span class="num">SECTION 07</span>Equipment &amp; toolkit</h2>
+
+<p>Buy the minimum that produces a consistent product. Every extra gadget is money you can't spend on stock. Buy used where safe, new where hygiene-critical.</p>
+
+<table>
+  <tr><th>Item</th><th>Priority</th><th>Price band</th><th>Buy new or used</th></tr>
+  <tr><td>Gas deck pizza oven, single deck, stone base</td><td>Core</td><td>₹46,000–₹62,500 new; ₹20,000–₹28,000 used</td><td>Used is fine if the stone is uncracked and burners light evenly. A large OTG (₹12,000) works for month 1–2 if you must delay.</td></tr>
+  <tr><td>Cast-iron flat griddle / burger press</td><td>Core</td><td>₹3,500–₹6,500</td><td>New. Cheap and durable.</td></tr>
+  <tr><td>Commercial single burner (LPG)</td><td>Core</td><td>₹2,000–₹4,000</td><td>New.</td></tr>
+  <tr><td>Deep fryer, basket type</td><td>Core</td><td>₹3,000–₹6,000</td><td>New.</td></tr>
+  <tr><td>Refrigerator, 300L+ double door</td><td>Core</td><td>₹16,000–₹22,000</td><td>New if possible. Used fridges hide compressor problems.</td></tr>
+  <tr><td>Deep freezer, 200L</td><td>Later</td><td>₹14,000–₹18,000</td><td>Add when you stock frozen momos and patties in volume.</td></tr>
+  <tr><td>Dough mixer (spiral or planetary) or hand mixer</td><td>Core</td><td>₹3,000–₹9,000</td><td>Hand mixer for month 1; spiral mixer when volume justifies.</td></tr>
+  <tr><td>Digital kitchen scale 0.1g + platform scale 5kg</td><td>Core</td><td>₹1,200–₹2,500</td><td>New. Portion control is profit.</td></tr>
+  <tr><td>Probe thermometer + fridge thermometer</td><td>Core</td><td>₹600–₹1,500</td><td>New.</td></tr>
+  <tr><td>Stainless prep table + wall shelves</td><td>Core</td><td>₹5,000–₹8,000</td><td>New or local fabricator.</td></tr>
+  <tr><td>Exhaust fan + chimney ducting</td><td>Core</td><td>₹3,500–₹6,000</td><td>New. Do not skip.</td></tr>
+  <tr><td>Steamer for momos (if listed)</td><td>Optional</td><td>₹1,500–₹3,000</td><td>New.</td></tr>
+  <tr><td>Pizza peel, cutter, screen, dough docker</td><td>Core for pizza</td><td>₹1,500–₹3,000</td><td>New.</td></tr>
+  <tr><td>Utensil set: tongs ×3, spatulas, ladles, knives, sharpener</td><td>Core</td><td>₹2,500–₹4,000</td><td>New.</td></tr>
+  <tr><td>Colour-coded chopping boards ×3</td><td>Core</td><td>₹900</td><td>New.</td></tr>
+  <tr><td>Airtight storage bins, assorted</td><td>Core</td><td>₹3,000–₹5,000</td><td>New.</td></tr>
+  <tr><td>Fire extinguisher + leak detector</td><td>Core</td><td>₹1,500–₹3,000</td><td>New.</td></tr>
+  <tr><td>POS / billing (phone app + Bluetooth printer)</td><td>Core</td><td>₹0–₹3,500</td><td>Start with a free billing app on your phone. Petpooja, Posist or a simple KOT app.</td></tr>
+  <tr><td>Conveyor oven</td><td>Much later</td><td>₹2L–₹8L</td><td>Only past 60 pizzas/day. Not a starting purchase.</td></tr>
+</table>
+
+<div class="card ok">
+  <h4>Oven decision, plainly</h4>
+  <p>Do not buy a ₹4 lakh conveyor. A single-deck gas oven at ₹46,000–₹62,500 bakes a 10" pizza in 6–8 minutes and is what 90% of small pizza outlets here use. If cash is tight for month 1, a ₹12,000 OTG bakes two 7" pizzas at a time and gets you selling — then upgrade from revenue.</p>
+</div>
+
+<h2 id="supply"><span class="num">SECTION 08</span>Raw material &amp; suppliers</h2>
+
+<h3>Where to buy</h3>
+<table>
+  <tr><th>Item</th><th>Source</th><th>Notes</th></tr>
+  <tr><td>Buns, bread, pizza bases</td><td>Local bakery in Mahbubnagar</td><td>Negotiate a daily standing order and a delivery time. Fresh buns beat frozen. Confirm they'll supply 7 days.</td></tr>
+  <tr><td>Chicken (boneless, mince)</td><td>Local chicken shop, or Hyderabad wholesale</td><td>Buy fresh daily in the evening run-up. Never buy mince in bulk for more than 2 days.</td></tr>
+  <tr><td>Cheese, butter, mozzarella</td><td>Dairy distributor — Heritage, Amul, or a Hyderabad dairy wholesaler</td><td>Buy from an authorised distributor, not retail packs. Check mfg date every time.</td></tr>
+  <tr><td>Sauces, mayo, ketchup</td><td>Veeba / Dr. Oetker / Funfoods distributor; Bowenpally or Gudimalkapur wholesale in Hyderabad</td><td>Bulk 5kg packs. Avoid sachets — costlier per gram.</td></tr>
+  <tr><td>Vegetables</td><td>Local mandi, early morning</td><td>Buy 2-day quantities. Onion, tomato, capsicum, lettuce. Lettuce spoils fastest — buy small.</td></tr>
+  <tr><td>Frozen fries, nuggets, momos, patties</td><td>Frozen food distributor / Hyderabad wholesale</td><td>Cold chain matters. Carry in an insulated bag. Reject soft or thawed packs.</td></tr>
+  <tr><td>Oil, flour, maida, spices</td><td>Wholesale grocery, 15kg/5L packs</td><td>Never retail packs. Track oil per day — it's a top-5 cost.</td></tr>
+  <tr><td>Packaging</td><td>Local packaging wholesaler; IndiaMART for bulk</td><td>Burger boxes, pizza boxes with vents, paper bags, label rolls, tape. Buy 2 weeks at a time.</td></tr>
+  <tr><td>LPG commercial cylinder</td><td>Local gas agency</td><td>Commercial 19kg runs ₹1,900–₹2,100. Keep one spare. Running out mid-service is a disaster.</td></tr>
+</table>
+
+<h3>Supplier rules</h3>
+<ul class="chk">
+  <li>Two suppliers for every critical item. One will fail you on a Saturday.</li>
+  <li>Written rate card, revised monthly. Verbal rates drift upward.</li>
+  <li>Check weight on a scale at delivery. Mince and cheese are the two most commonly shorted.</li>
+  <li>Check dates, seals and temperature at the door. Reject on the spot — never "adjust" later.</li>
+  <li>Pay on delivery initially; ask for 7-day credit only after 3 clean months.</li>
+  <li>Keep every bill. GST assessment and food cost tracking both depend on it.</li>
+</ul>
+
+<div class="card warn">
+  <h4>Storage discipline</h4>
+  <p>FIFO — first in, first out. New stock goes behind old. Label every open pack with the date it was opened. Raw meat on the bottom shelf, always, in a tray. Cooked and ready-to-eat on top. Nothing uncovered in the fridge.</p>
+</div>
+
+<h2 id="menu"><span class="num">SECTION 09</span>Menu design</h2>
+
+<p>Launch with <strong>12–16 items</strong>. Every extra item costs stock, prep time, mistakes and menu focus. You can add later; you can't easily remove.</p>
+
+<h3>The structure that works</h3>
+<div class="grid2">
+  <div class="card">
+    <h4>Stars — 3 items</h4>
+    <p>Your identity. One signature burger, one signature pizza, one loaded fries. Priced sharp, photographed well, pushed hardest. These carry the brand.</p>
+  </div>
+  <div class="card">
+    <h4>Volume — 5 items</h4>
+    <p>Cheap, fast, high-margin. Momos, fries, veg burger, cold coffee, mojito. These pay the bills and lift average order value.</p>
+  </div>
+  <div class="card">
+    <h4>Combos — 3 items</h4>
+    <p>Burger + fries + drink at ₹199. Pizza + garlic bread + drink at ₹299. Combos are how you raise ticket size without raising menu prices.</p>
+  </div>
+  <div class="card">
+    <h4>Anchors — 2 items</h4>
+    <p>One cheap item at ₹59–69 (entry point for students) and one premium item at ₹249–299 (margin carrier for families).</p>
+  </div>
+</div>
+
+<h3>Standard recipe cards</h3>
+<p>Write a card for every item: exact gram weights of every component, cook time, cook temperature, assembly order, packaging, and a photo. Laminate it. Hang it. Without this, item 40 on a Saturday night tastes different from item 4 and your rating dies.</p>
+
+<table>
+  <tr><th>Field</th><th>Example — Classic Chicken Burger</th></tr>
+  <tr><td>Bun</td><td>70 g, toasted 40 sec on griddle, cut side down</td></tr>
+  <tr><td>Patty</td><td>90 g chicken mince, 6 mm thick, griddle 4 min per side at 200°C, internal 75°C</td></tr>
+  <tr><td>Sauce</td><td>18 g burger mayo + 8 g ketchup</td></tr>
+  <tr><td>Veg</td><td>2 onion rings, 1 tomato slice, 1 lettuce leaf</td></tr>
+  <tr><td>Cheese</td><td>1 slice, 15 g, melted on patty for last 30 sec</td></tr>
+  <tr><td>Assembly</td><td>Bottom bun → sauce → lettuce → patty+cheese → tomato → onion → sauce → top bun</td></tr>
+  <tr><td>Pack</td><td>Burger box, label, 2 napkins, 1 ketchup sachet</td></tr>
+  <tr><td>Target time</td><td>4 min 30 sec from order to pack</td></tr>
+</table>
+
+<h2 id="pricing"><span class="num">SECTION 10</span>Pricing math</h2>
+
+<p>Price backwards from cost, never forward from a feeling. Here is the only formula you need:</p>
+
+<pre style="background:var(--panel2);padding:16px;border-radius:8px;font-family:var(--mono);font-size:14px;overflow-x:auto">
+Selling Price = (Food Cost + Packaging + Commission + Fixed Cost per Order) / (1 − Target Net Margin)
+</pre>
+
+<p>Worked for a burger with ₹28 food cost, ₹12 packaging, 22% commission, ₹14 fixed-cost allocation and a 15% target margin:</p>
+
+<pre style="background:var(--panel2);padding:16px;border-radius:8px;font-family:var(--mono);font-size:14px;overflow-x:auto">
+Direct cost   = 28 + 12 + 14 = 54
+Divide by     = 1 − 0.22 − 0.15 = 0.63
+Price         = 54 / 0.63 = ₹85.7  →  round to ₹89
+</pre>
+
+<div class="card bad">
+  <h4>If you priced that burger at ₹69</h4>
+  <p>₹69 − ₹28 food − ₹12 packaging − ₹15.18 commission − ₹14 fixed = <strong>−₹0.18</strong>. You sold a burger and lost money. This is exactly how new kitchens go broke while staying busy.</p>
+</div>
+
+<h3>Targets to hold</h3>
+<table>
+  <tr><th>Metric</th><th>Target</th><th>Danger line</th></tr>
+  <tr><td>Food cost as % of selling price</td><td>28–32%</td><td>&gt;35%</td></tr>
+  <tr><td>Packaging as % of selling price</td><td>6–9%</td><td>&gt;12%</td></tr>
+  <tr><td>Aggregator commission</td><td>18–24%</td><td>&gt;28%</td></tr>
+  <tr><td>Net margin per order</td><td>12–18%</td><td>&lt;8%</td></tr>
+  <tr><td>Average order value</td><td>₹220+</td><td>&lt;₹150</td></tr>
+</table>
+
+<h3>Price presentation that works in this town</h3>
+<ul>
+  <li>End prices in 9 (₹79, ₹99, ₹149). Psychological and it looks considered.</li>
+  <li>Never price a veg item above a chicken item of the same size — it reads as a mistake.</li>
+  <li>Keep a visible ₹59–₹69 entry item. Students filter by cheapest on the app.</li>
+  <li>Build 2 combos that land at ₹199 and ₹299. Combos are your only real defence against rising commission.</li>
+  <li>Raise prices ₹10 at a time, not ₹30, and only after a rating of 4.2+.</li>
+</ul>
+
+<h2 id="unit"><span class="num">SECTION 11</span>Unit economics &amp; break-even</h2>
+
+<p>Break-even orders per day is the number you run the business against. If you don't know it, you're flying blind.</p>
+
+<pre style="background:var(--panel2);padding:16px;border-radius:8px;font-family:var(--mono);font-size:14px;overflow-x:auto">
+Contribution per order = AOV − Food Cost − Packaging − Commission
+Break-even orders/day  = Monthly Fixed Cost / (Contribution × 30)
+</pre>
+
+<p>With ₹180 average order, 30% food cost, ₹15 packaging, 22% commission:</p>
+<pre style="background:var(--panel2);padding:16px;border-radius:8px;font-family:var(--mono);font-size:14px;overflow-x:auto">
+Contribution = 180 − 54 − 15 − 39.60 = ₹71.40
+Fixed cost   = ₹45,000/month
+Break-even   = 45,000 / (71.40 × 30) = <strong>21 orders/day</strong>
+</pre>
+
+<div class="card warn">
+  <h4>Read that number honestly</h4>
+  <p>21 orders a day just to reach zero profit, with you working 12 hours. Your actual target is 30–35/day. If 30 orders/day is not plausible in your location, either the rent is too high, the AOV is too low, or the concept doesn't fit. Change one of those three before launching.</p>
+</div>
+
+<h3>Where the money actually goes on a ₹180 order</h3>
+<table>
+  <tr><th>Line</th><th>₹</th><th>%</th></tr>
+  <tr><td>Food cost</td><td>54</td><td>30%</td></tr>
+  <tr><td>Packaging</td><td>15</td><td>8.3%</td></tr>
+  <tr><td>Commission + GST on commission</td><td>46.6</td><td>25.9%</td></tr>
+  <tr><td>Gas + electricity</td><td>7</td><td>3.9%</td></tr>
+  <tr><td>Fixed cost allocation</td><td>14</td><td>7.8%</td></tr>
+  <tr><td><strong>Your profit</strong></td><td><strong>43.4</strong></td><td><strong>24% gross, ~12% after your own labour</strong></td></tr>
+</table>
+
+<h2 id="apps"><span class="num">SECTION 12</span>Swiggy &amp; Zomato</h2>
+
+<p>Both operate in Mahbubnagar. They are your fastest route to volume and your biggest cost. Use them; do not depend on them.</p>
+
+<h3>Onboarding</h3>
+<ol>
+  <li>Get the FSSAI number first — 14 digits, printed on your listing.</li>
+  <li>Call the local restaurant-partner number (not the customer number). Sign up as a delivery-only kitchen.</li>
+  <li>They will send a KYC and menu format. Have menu, photos and prices ready before they ask.</li>
+  <li>Negotiate commission <em>before</em> signing. New kitchens can often get 18–22% instead of 25–28%. Ask for the "new outlet" rate and ask what it takes to get it.</li>
+  <li>Set your own delivery radius tight: 3–4 km. Wider radius = cold food = bad ratings.</li>
+  <li>Go live on one platform first. Learn it. Add the second after 3 weeks.</li>
+</ol>
+
+<h3>Platform rules that decide your survival</h3>
+<ul>
+  <li><strong>Acceptance rate below 80%</strong> and the algorithm buries you. Accept everything you can cook.</li>
+  <li><strong>Rating below 4.0</strong> and you're effectively invisible. Below 3.8 and you're delisted. One 3-star review costs roughly 20 future orders.</li>
+  <li><strong>Order cancellation by you</strong> is heavily penalised. If an item is out, mark it "sold out" the moment it runs out.</li>
+  <li><strong>Packaging ratings</strong> are separate and visible. Leaking, squashed or cold food shows up as a public score.</li>
+  <li><strong>Ads</strong>: ₹150–₹400/day. Turn them on only after your rating is 4.2+ and you're fulfilling cleanly. Ads on a broken kitchen just buys you more bad reviews.</li>
+</ul>
+
+<div class="card bad">
+  <h4>The commission reality</h4>
+  <p>22% commission + 5% GST on commission = 23.1% of the order value gone before you touch a rupee. On a ₹180 order that's ₹41.60. Add ₹15 packaging and ₹54 food and you're at ₹110.60 of ₹180. Never build a menu where commission-plus-food exceeds 55% of price.</p>
+</div>
+
+<h3>Offers and discounting</h3>
+<p>Platforms push you to fund 30–50% off. Fund them on specific items, not the whole menu. Best pattern: a "Buy 1 Get 1 on veg burger" or "₹50 off above ₹249" — both raise AOV instead of eroding margin on cheap single-item orders.</p>
+
+<h2 id="own"><span class="num">SECTION 13</span>Your own channels</h2>
+
+<p>Direct orders carry no commission. Every direct order is worth roughly ₹40 more than the same order through an app. Target 25–35% of volume direct by month 6.</p>
+
+<table>
+  <tr><th>Channel</th><th>How</th><th>Cost</th></tr>
+  <tr><td><strong>WhatsApp Business</strong></td><td>Broadcast menu at 5pm, catalogue feature, saved order history, status updates. Print the number on every box.</td><td>Free</td></tr>
+  <tr><td><strong>Instagram</strong></td><td>Daily reels of cheese pulls and burger builds. Local hashtags. DM ordering with a pinned menu link.</td><td>Free + ₹200–₹500 ads</td></tr>
+  <tr><td><strong>Phone</strong></td><td>Old-fashioned and still the highest-margin channel. A dedicated number, answered fast.</td><td>Free</td></tr>
+  <tr><td><strong>Own delivery</strong></td><td>One rider (or you) for 3 km radius during peak. ₹30–₹40 per drop cost.</td><td>₹400/day rider</td></tr>
+  <tr><td><strong>Hostel &amp; office tie-ups</strong></td><td>Fixed 8pm drop to one hostel block, pre-ordered on WhatsApp, ₹20 off. Predictable batch cooking.</td><td>Discount only</td></tr>
+  <tr><td><strong>Google Business Profile</strong></td><td>Free listing with photos, hours, direct call button. People search "burgers near me".</td><td>Free</td></tr>
+  <tr><td><strong>Loyalty card</strong></td><td>Paper card, 6th burger free, stamped. Costs almost nothing, builds repeat.</td><td>~₹35 per redemption</td></tr>
+</table>
+
+<div class="card ok">
+  <h4>The insert that pays for itself</h4>
+  <p>Put a small printed slip in every aggregator order: <em>"Order direct on WhatsApp — 10% off, no platform fee"</em> plus a QR code. ₹0.80 per slip. If 1 in 25 converts, it pays back many times over.</p>
+</div>
+
+<h2 id="marketing"><span class="num">SECTION 14</span>Launch marketing</h2>
+
+<p>Two weeks before opening and the first 30 days decide your rating, and your rating decides everything else.</p>
+
+<h3>Pre-launch (2 weeks)</h3>
+<ul class="chk">
+  <li>Instagram page with 12 posts before launch — hero shots, kitchen hygiene shots, your face, the story.</li>
+  <li>WhatsApp status and personal contacts: "Opening on [date], first 50 orders ₹1 each for feedback."</li>
+  <li>Shoot every item properly. Natural light, phone, clean plate, no clutter. Bad photos kill good food.</li>
+  <li>Google Business Profile live with correct hours and phone.</li>
+  <li>Print 500 slips and 200 stickers for boxes.</li>
+  <li>Line up 15 friends and family as day-one orders on the app — a listing with zero reviews converts nothing.</li>
+</ul>
+
+<h3>Launch week</h3>
+<ul>
+  <li><strong>Day 1–3:</strong> 30% off, but cap it to your 3 star items. Accept every order even at a loss — you're buying reviews.</li>
+  <li><strong>Day 4–7:</strong> drop to 20%, add a "₹199 combo" push, turn on ₹150/day ads.</li>
+  <li>Reply to every review within 2 hours. Thank the 5s, and fix the problem in every 3 or 4.</li>
+  <li>Hand-write a thank-you note in the first 100 boxes. Costs 20 seconds and generates photos and repeats.</li>
+</ul>
+
+<h3>Ongoing local tactics that work in a town this size</h3>
+<ul>
+  <li>College notice boards, hostel gate flyers, and a ₹20-off code for students with ID.</li>
+  <li>One reel per day, posted 6pm. Cheese pull, sizzle, close-up of the build.</li>
+  <li>Weekend family offer — 10" pizza + garlic bread + 2 drinks at ₹399.</li>
+  <li>Late-night window 23:00–01:00 with a "night owl" combo. Almost nobody competes here.</li>
+  <li>Partner with one gym or coaching centre for a monthly cross-promo.</li>
+</ul>
+
+<h2 id="sop"><span class="num">SECTION 15</span>Daily operations</h2>
+
+<p>Written routines beat memory. Post these on the wall and follow them exactly until they're habit.</p>
+
+<h3>Opening (15:00)</h3>
+<ul class="chk">
+  <li>Fridge and freezer temps logged. Fridge 2–4°C, freezer ≤ −18°C. Out of range = check and act.</li>
+  <li>Handwash, apron, cap, gloves.</li>
+  <li>Sanitise counters, boards, tools, and the packing station.</li>
+  <li>Light all burners and preheat the oven to temperature — 30 minutes minimum.</li>
+  <li>Check stock against the prep list. Mark anything out as "sold out" on both apps immediately.</li>
+  <li>Cut veg, portion sauces, form patties, weigh and portion everything per recipe cards.</li>
+  <li>Open both apps, set to accept orders, test the printer.</li>
+  <li>Post today's reel / WhatsApp status.</li>
+</ul>
+
+<h3>Order flow (target: 4–5 minutes)</h3>
+<ol>
+  <li>Print KOT, read it aloud once, confirm the address if unclear.</li>
+  <li>Pull frozen items first (fries, patties) — they take longest.</li>
+  <li>Cook per recipe card. Timer on.</li>
+  <li>Pack in the correct box, label, seal, check the full order against the KOT.</li>
+  <li>Place on the handover shelf, ping the rider.</li>
+  <li>Mark ready on the app the moment it's packed — the rider is dispatched sooner and food arrives hotter.</li>
+</ol>
+
+<h3>Closing (23:30)</h3>
+<ul class="chk">
+  <li>Reject all new orders 15 min before close.</li>
+  <li>Cool and refrigerate leftovers within 2 hours, labelled with date. Discard cooked rice and cut fruit daily.</li>
+  <li>Filter and count fryer oil. Discard if dark or foaming.</li>
+  <li>Clean griddle, oven stone (brush, not water), fryer, boards, counters, floor.</li>
+  <li>Wash and sanitise everything. Air dry, don't towel dry.</li>
+  <li>Gas off at the regulator. Cylinder valve closed.</li>
+  <li>Log: orders, revenue, top items, stockouts, complaints, oil used, cash counted.</li>
+  <li>Write tomorrow's prep list from the par levels.</li>
+</ul>
+
+<h3>Packaging that survives a scooter ride</h3>
+<ul>
+  <li>Pizza: vented box, and never stack a hot pizza flat against a cold drink.</li>
+  <li>Burgers: box with a steam vent, wrapped in paper inside so they don't slide.</li>
+  <li>Fries: paper bag inside a box, open at the top. Sealed fries are steamed fries.</li>
+  <li>Shakes: sealed cup + tape, in a separate bag from hot items.</li>
+  <li>Every box: label with name, address, item list, date-time, FSSAI number, veg/non-veg mark.</li>
+  <li>Seal bags with tape so they can't be opened in transit.</li>
+</ul>
+
+<h2 id="hygiene"><span class="num">SECTION 16</span>Hygiene &amp; food safety</h2>
+
+<p>In a home kitchen this is where you either look professional or look like a home cook. FSSAI inspectors and customers both notice.</p>
+
+<table>
+  <tr><th>Rule</th><th>Standard</th></tr>
+  <tr><td>Handwash</td><td>Before starting, after raw meat, after the toilet, after touching phone/face/money. 20 seconds, soap, then sanitiser.</td></tr>
+  <tr><td>Fridge temp</td><td>2–4°C. Logged twice daily. Never above 5°C.</td></tr>
+  <tr><td>Freezer temp</td><td>−18°C or below. Logged twice daily.</td></tr>
+  <tr><td>Cooked meat internal temp</td><td>75°C minimum. Probe it, don't guess.</td></tr>
+  <tr><td>Danger zone</td><td>5–60°C. Nothing sits there more than 2 hours.</td></tr>
+  <tr><td>Reheating</td><td>Once only, to 75°C. Never reheat twice.</td></tr>
+  <tr><td>Fryer oil</td><td>Filter daily. Discard at ~12–15 uses or when dark/foaming. Burnt oil is the #1 taste complaint.</td></tr>
+  <tr><td>Raw/cooked separation</td><td>Separate boards, separate tongs, raw on the bottom shelf.</td></tr>
+  <tr><td>Personal</td><td>Cap or hairnet, clean apron, short nails, no nail polish, no rings, no watch. Beard cover for anyone with facial hair.</td></tr>
+  <tr><td>Sick staff</td><td>Anyone with loose motions, fever or a hand wound stays off food prep.</td></tr>
+  <tr><td>Pest</td><td>Quarterly contract, sticky traps, no cardboard stored on the floor.</td></tr>
+  <tr><td>Water</td><td>Filtered for cooking. RO for drinking water and ice.</td></tr>
+</table>
+
+<div class="card bad">
+  <h4>The four things that most often cause a bad review</h4>
+  <ol>
+    <li>Cold food from a slow dispatch</li>
+    <li>Burnt or stale fryer oil taste</li>
+    <li>Soggy fries from sealed packaging</li>
+    <li>A missing item in the box</li>
+  </ol>
+  <p>All four are process failures, not cooking failures. All four are fixable with the SOP above.</p>
+</div>
+
+<h2 id="staff"><span class="num">SECTION 17</span>Hiring</h2>
+
+<p>Do not hire until you have run 30+ orders/day alone for a week. Before that, a helper costs more than they produce.</p>
+
+<table>
+  <tr><th>Role</th><th>When</th><th>Pay in this market</th><th>Duties</th></tr>
+  <tr><td>Kitchen helper</td><td>At 30–35 orders/day</td><td>₹8,000–₹11,000/month</td><td>Prep, packing, cleaning. Not cooking.</td></tr>
+  <tr><td>Cook</td><td>At 50+ orders/day</td><td>₹12,000–₹16,000/month</td><td>Cook line. You move to packing and QC.</td></tr>
+  <tr><td>Own rider</td><td>At 15 direct orders/day</td><td>₹400/day + ₹20/drop</td><td>Direct deliveries only, 3 km radius.</td></tr>
+</table>
+
+<ul>
+  <li>Hire for hygiene and speed, train for skill. A clean fast worker beats an experienced slow one.</li>
+  <li>One-week paid trial before a permanent offer.</li>
+  <li>Medical certificate before day one. Non-negotiable.</li>
+  <li>Write down duties and shift times. Verbal expectations become arguments.</li>
+  <li>Pay on a fixed date, always. Late pay loses good people faster than low pay.</li>
+  <li>Never let a new hire cook unsupervised for the first week.</li>
+</ul>
+
+<h2 id="books"><span class="num">SECTION 18</span>Money management</h2>
+
+<p>Most first-time food businesses die from bad books, not bad food. Run these from day one.</p>
+
+<h3>Daily (10 minutes)</h3>
+<ul class="chk">
+  <li>Count cash, match against POS and app reports.</li>
+  <li>Record orders, revenue, food cost, packaging cost, gas, oil used.</li>
+  <li>Note top 3 items and any stockout.</li>
+  <li>Fill the daily P&amp;L line: revenue − all variable cost = contribution.</li>
+</ul>
+
+<h3>Weekly</h3>
+<ul class="chk">
+  <li>Reconcile platform payouts against orders. Disputes have a time limit — raise them within 48 hours.</li>
+  <li>Food cost % by category. Anything above 35% gets a portion or price fix.</li>
+  <li>Review rating and every review. Fix the recurring complaint.</li>
+  <li>Supplier rate check. Ask for a quote from the second supplier.</li>
+</ul>
+
+<h3>Monthly</h3>
+<ul class="chk">
+  <li>Full P&amp;L: revenue, food, packaging, commission, gas, electricity, rent, staff, ads, licences, repairs, your drawings.</li>
+  <li>GST filing if registered (5%, monthly or quarterly per your scheme).</li>
+  <li>Stock count and wastage log. Wastage above 4% of revenue is a process problem.</li>
+  <li>Pay yourself a fixed amount, not whatever's left. Otherwise you can't tell if you're profitable.</li>
+</ul>
+
+<div class="card ok">
+  <h4>Three accounts</h4>
+  <p>One current account for revenue in, one for expenses out, and a separate savings pot holding 3 months of fixed cost as reserve. Move 5% of every week's revenue into the reserve before spending anything. This single habit is what keeps you alive through a bad month.</p>
+</div>
+
+<h2 id="roadmap"><span class="num">SECTION 19</span>90-day roadmap</h2>
+
+<table>
+  <tr><th>Days</th><th>Objective</th><th>Milestone to hit before moving on</th></tr>
+  <tr><td>1–7</td><td>Validate</td><td>Competitor count done, 30 test units sold, 10 interviews, one-page plan written</td></tr>
+  <tr><td>8–14</td><td>Legals</td><td>FSSAI applied, water test done, medicals done, bank account opened</td></tr>
+  <tr><td>15–21</td><td>Setup</td><td>Kitchen laid out, exhaust fitted, equipment installed and tested, pest control done</td></tr>
+  <tr><td>22–28</td><td>Product</td><td>16-item menu finalised, recipe cards written, cost sheet completed, photos shot</td></tr>
+  <tr><td>29–35</td><td>Supply</td><td>Two suppliers per critical item, rate cards signed, first stock in, packaging delivered</td></tr>
+  <tr><td>36–42</td><td>Soft launch</td><td>20 orders/day to known contacts, prep times under 6 minutes, zero missing items</td></tr>
+  <tr><td>43–56</td><td>App launch</td><td>Listed on one platform, 15 reviews, rating above 4.2, acceptance above 90%</td></tr>
+  <tr><td>57–70</td><td>Stabilise</td><td>25 orders/day, food cost under 33%, break-even reached, ads at ₹150/day</td></tr>
+  <tr><td>71–90</td><td>Push direct</td><td>Second platform added, 15% of orders direct, WhatsApp list of 200 customers, first hire trained</td></tr>
+</table>
+
+<h2 id="avoid"><span class="num">SECTION 20</span>What to avoid</h2>
+
+<div class="grid2">
+  <div class="card bad">
+    <h4>Money mistakes</h4>
+    <ul>
+      <li>Buying a conveyor oven or a ₹2L fit-out before validation</li>
+      <li>No working capital buffer</li>
+      <li>Mixing personal and business cash</li>
+      <li>Funding 50% discounts across the whole menu</li>
+      <li>Paying for ads while the rating is below 4.0</li>
+      <li>Taking a 12-month lease on month 1</li>
+    </ul>
+  </div>
+  <div class="card bad">
+    <h4>Product mistakes</h4>
+    <ul>
+      <li>A 40-item menu on day one</li>
+      <li>No recipe cards, so every cook makes it differently</li>
+      <li>Thin patties and cheap cheese to save ₹4 — it's the first thing customers notice</li>
+      <li>Fries sealed in a box</li>
+      <li>Listing items you can't produce in under 6 minutes</li>
+      <li>Reusing fryer oil for 4 days</li>
+    </ul>
+  </div>
+  <div class="card bad">
+    <h4>Operational mistakes</h4>
+    <ul>
+      <li>Wide delivery radius in month 1</li>
+      <li>Accepting orders you can't fulfil instead of marking sold out</li>
+      <li>No handover shelf, so riders wander into the kitchen</li>
+      <li>One supplier per item</li>
+      <li>Running out of gas mid-peak with no spare cylinder</li>
+      <li>Hiring before you've done a week alone at volume</li>
+    </ul>
+  </div>
+  <div class="card bad">
+    <h4>Reputation mistakes</h4>
+    <ul>
+      <li>Arguing with a review instead of fixing it</li>
+      <li>Ignoring DMs and complaints for a day</li>
+      <li>Photos that don't match what arrives</li>
+      <li>No FSSAI number on the listing or the box</li>
+      <li>Changing prices weekly</li>
+      <li>Copying a competitor's exact menu and name</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="watch"><span class="num">SECTION 21</span>Red flags to watch</h2>
+
+<table>
+  <tr><th>Signal</th><th>What it means</th><th>Action</th></tr>
+  <tr><td>Food cost above 35% for 2 weeks</td><td>Portions too big or prices too low</td><td>Weigh portions, re-cost, raise ₹10 on the worst items</td></tr>
+  <tr><td>Rating sliding below 4.0</td><td>Consistency or packaging failure</td><td>Read all reviews, fix the top complaint, slow the radius</td></tr>
+  <tr><td>Contribution per order below ₹60</td><td>Order value too low or commission too high</td><td>Push combos, add add-ons, renegotiate commission</td></tr>
+  <tr><td>Orders flat for 3 weeks</td><td>Listing visibility or menu weakness</td><td>Refresh photos, new hero item, check ad spend and search terms</td></tr>
+  <tr><td>Above 5% wastage</td><td>Over-prepping</td><td>Cut prep quantities, use a par level tied to last week's sales</td></tr>
+  <tr><td>You're cooking 12 hours and still short of cash</td><td>Pricing, not effort</td><td>Stop. Re-run the section 23 calculators with real numbers</td></tr>
+  <tr><td>80%+ of revenue from one platform</td><td>Single point of failure</td><td>Direct-channel push, insert slips, WhatsApp list, second platform</td></tr>
+</table>
+
+<h2 id="scale"><span class="num">SECTION 22</span>Growing out of the kitchen</h2>
+
+<p>Do not consider any of this before 6 months of stable 40+ orders/day and a 4.3+ rating.</p>
+
+<ol>
+  <li><strong>Second brand from the same kitchen</strong> — a different cuisine name on the same FSSAI, using spare capacity. Cheapest growth available.</li>
+  <li><strong>Rented 250 sqft space</strong> — only when the home kitchen physically can't keep up. Keeps the same menu and radius.</li>
+  <li><strong>Takeaway counter</strong> — a window, no seating, no extra staff. Captures walk-in footfall for near-zero cost.</li>
+  <li><strong>Second kitchen in another pin code</strong> — 4 km away minimum so the radius doesn't overlap.</li>
+  <li><strong>Small dine-in</strong> — only when 60% of your orders are already repeat customers.</li>
+</ol>
+
+<h2 id="tools"><span class="num">SECTION 23</span>Calculators</h2>
+
+<div class="calc">
+  <h4 style="margin-top:0">A. Price from cost</h4>
+  <label>Food cost per item (₹)</label><input id="a1" type="number" value="28">
+  <label>Packaging (₹)</label><input id="a2" type="number" value="12">
+  <label>Fixed cost per order (₹)</label><input id="a3" type="number" value="14">
+  <label>Commission (%)</label><input id="a4" type="number" value="22">
+  <label>Target net margin (%)</label><input id="a5" type="number" value="15">
+  <button onclick="calcA()">Calculate price</button>
+  <div class="out" id="aout">Enter values and calculate.</div>
+</div>
+
+<div class="calc">
+  <h4 style="margin-top:0">B. Break-even orders per day</h4>
+  <label>Monthly fixed cost (₹)</label><input id="b1" type="number" value="45000">
+  <label>Average order value (₹)</label><input id="b2" type="number" value="180">
+  <label>Food cost (%)</label><input id="b3" type="number" value="30">
+  <label>Packaging per order (₹)</label><input id="b4" type="number" value="15">
+  <label>Commission (%)</label><input id="b5" type="number" value="22">
+  <button onclick="calcB()">Calculate break-even</button>
+  <div class="out" id="bout">Enter values and calculate.</div>
+</div>
+
+<div class="calc">
+  <h4 style="margin-top:0">C. Real profit on one order</h4>
+  <label>Order value (₹)</label><input id="c1" type="number" value="180">
+  <label>Food cost (₹)</label><input id="c2" type="number" value="54">
+  <label>Packaging (₹)</label><input id="c3" type="number" value="15">
+  <label>Commission incl. GST (%)</label><input id="c4" type="number" value="23.1">
+  <button onclick="calcC()">Show breakdown</button>
+  <div class="out" id="cout">Enter values and calculate.</div>
+</div>
+
+<h2 id="templates"><span class="num">SECTION 24</span>Templates</h2>
+
+<h3>Daily log (print 30 copies)</h3>
+<table>
+  <tr><th>Date</th><th>Orders</th><th>Revenue</th><th>Food cost</th><th>Packaging</th><th>Gas/oil</th><th>Contribution</th><th>Rating</th><th>Complaints</th><th>Notes</th></tr>
+  <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+<h3>Prep par-level sheet</h3>
+<table>
+  <tr><th>Item</th><th>Unit</th><th>Par level</th><th>Prepped</th><th>Left at close</th><th>Wasted</th></tr>
+  <tr><td>Chicken patties</td><td>pcs</td><td>40</td><td></td><td></td><td></td></tr>
+  <tr><td>Veg patties</td><td>pcs</td><td>30</td><td></td><td></td><td></td></tr>
+  <tr><td>Pizza dough balls</td><td>pcs</td><td>25</td><td></td><td></td><td></td></tr>
+  <tr><td>Fries portioned</td><td>packs</td><td>60</td><td></td><td></td><td></td></tr>
+</table>
+
+<h3>Opening / closing checklist (print and laminate)</h3>
+<p>Copy the checklists from section 15 onto one page each. Tick, initial, time-stamp. Keep 60 days of sheets in a folder — FSSAI inspectors ask for temperature logs and you'll have them.</p>
+
+<hr>
+<div class="card ok">
+  <h4>The five rules, if you remember nothing else</h4>
+  <ol>
+    <li><strong>Validate before you buy.</strong> Sell 30 units before you buy an oven.</li>
+    <li><strong>Price backwards from cost.</strong> Never forward from a feeling.</li>
+    <li><strong>Know your break-even orders per day</strong> and check it weekly.</li>
+    <li><strong>Consistency beats creativity.</strong> Recipe cards, every time.</li>
+    <li><strong>Own your customers.</strong> Every direct order is worth ₹40 more than the same order through an app.</li>
+  </ol>
+</div>
+
+<footer>
+  <p>Playbook compiled for a first-time cloud kitchen operator in Mahbubnagar, Telangana. Prices are indicative market ranges — verify locally before purchasing. Licence fees and thresholds change; confirm current FSSAI and Telangana municipal requirements at the time of application.</p>
+  <p>Save this file, print it, tick the boxes, and start at section 2.</p>
+</footer>
+
+</main>
+</div>
+
+<script>
+function n(id){ return parseFloat(document.getElementById(id).value) || 0; }
+function f(x){ return Math.round(x*100)/100; }
+
+function calcA(){
+  var food=n('a1'), pack=n('a2'), fixed=n('a3'), comm=n('a4')/100, margin=n('a5')/100;
+  var div = 1 - comm - margin;
+  if(div <= 0){ document.getElementById('aout').textContent = "Commission + margin must be under 100%."; return; }
+  var direct = food + pack + fixed;
+  var price = direct / div;
+  var suggested = Math.ceil(price/10)*10 - 1;
+  document.getElementById('aout').textContent =
+    "Direct cost per item: ₹" + f(direct) + "\n" +
+    "Minimum viable price: ₹" + f(price) + "\n" +
+    "Suggested menu price (rounded to ...9): ₹" + suggested + "\n\n" +
+    "At ₹" + suggested + " → food is " + f(food/suggested*100) + "% and net margin is " + f((suggested-direct-suggested*comm)/suggested*100) + "%.";
+}
+
+function calcB(){
+  var fixed=n('b1'), aov=n('b2'), fc=n('b3')/100, pack=n('b4'), comm=n('b5')/100;
+  var contribution = aov - (aov*fc) - pack - (aov*comm);
+  if(contribution <= 0){ document.getElementById('bout').textContent = "Contribution is zero or negative. Fix price, food cost, or commission."; return; }
+  var daily = fixed / (contribution * 30);
+  document.getElementById('bout').textContent =
+    "Contribution per order: ₹" + f(contribution) + "\n" +
+    "Break-even orders per day: " + f(daily) + "\n" +
+    "Target orders per day (+40%): " + f(daily*1.4) + "\n\n" +
+    "Monthly profit at target: ₹" + Math.round(daily*1.4*30*contribution - fixed);
+}
+
+function calcC(){
+  var order=n('c1'), food=n('c2'), pack=n('c3'), comm=n('c4')/100;
+  var commission = order*comm;
+  var profit = order - food - pack - commission;
+  document.getElementById('cout').textContent =
+    "Order value: ₹" + f(order) + "\n" +
+    "− Food: ₹" + f(food) + " (" + f(food/order*100) + "%)\n" +
+    "− Packaging: ₹" + f(pack) + "\n" +
+    "− Commission + GST: ₹" + f(commission) + "\n" +
+    "= Contribution: ₹" + f(profit) + " (" + f(profit/order*100) + "%)\n\n" +
+    (profit < 0 ? "NEGATIVE. This order loses money before rent and labour." : (profit < 60 ? "Thin. Only viable at high volume." : "Healthy contribution."));
+}
+</script>
+</body>
+</html>
